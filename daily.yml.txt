@@ -1,0 +1,43 @@
+name: Daily video robot
+on:
+  schedule:
+    - cron: '0 3 * * *'   # roz 03:00 UTC = subah 8:00 Pakistan time
+  workflow_dispatch:
+    inputs:
+      niche:
+        description: 'Optional: niche override for this run'
+        required: false
+permissions:
+  contents: write
+jobs:
+  make-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install ffmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: Make video and post
+        run: node daily.mjs
+        env:
+          NICHE: ${{ github.event.inputs.niche || vars.NICHE }}
+          LANG_OUT: ${{ vars.LANG_OUT }}
+          STYLE: ${{ vars.STYLE }}
+          NETWORKS: ${{ vars.NETWORKS }}
+          AI_VIDEO: ${{ vars.AI_VIDEO }}
+          POST_DELAY_MIN: ${{ vars.POST_DELAY_MIN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+          CLOUDINARY_CLOUD: ${{ secrets.CLOUDINARY_CLOUD }}
+          CLOUDINARY_PRESET: ${{ secrets.CLOUDINARY_PRESET }}
+          METRICOOL_TOKEN: ${{ secrets.METRICOOL_TOKEN }}
+          METRICOOL_USER_ID: ${{ secrets.METRICOOL_USER_ID }}
+          METRICOOL_BLOG_ID: ${{ secrets.METRICOOL_BLOG_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Save topic history
+        run: |
+          git config user.name "robot"; git config user.email "robot@users.noreply.github.com"
+          git add history.json; git commit -m "history" || true; git push || true

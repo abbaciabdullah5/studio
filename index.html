@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social Studio</title>
+<meta name="claude:search" content="Private social media studio app with password lock. Builds prompts and scripts for photo, video, 3D and UGC ads, links to free AI tools, Urdu and English voiceover, a research chatbot, and a posting planner. Looks like a dark dashboard with tabs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--ac:#6d4aff;--bd:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141b30;--tx:#e8ecf8;--mu:#93a0bd;--bd:#27314d}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b30;--tx:#e8ecf8;--mu:#93a0bd;--bd:#27314d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:720px;margin:auto;padding:12px}
+h1{font-size:20px;margin:6px 0 10px}h2{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:8px 14px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+input,select,textarea{font-size:16px;width:100%;padding:10px;margin:4px 0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:90px}
+.b{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;margin:2px 4px 2px 0}
+.b.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+a.l{display:inline-block;margin:3px 6px 3px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac);text-decoration:none;font-size:14px}
+.m{color:var(--mu);font-size:13px}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}
+.msg{padding:8px 10px;border-radius:10px;margin:6px 0;background:var(--bg)}.msg.u{background:var(--ac);color:#fff}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
+#lock .c{width:100%;max-width:340px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="lock"><div class="c"><h1>🔒 Social Studio</h1><p class="m" id="lm"></p><input id="pw" type="password" placeholder="Password" autocomplete="off"><button class="b" id="ub" style="width:100%">Continue</button><p class="m" id="le"></p><button class="b g" id="rs" hidden>Reset app data</button></div></div>
+
+<div class="w" id="app" hidden>
+<h1>🎬 Social Studio</h1>
+<div class="tabs" id="tabs"></div>
+
+<section id="t-studio">
+<div class="c"><h2>Ad / content builder</h2>
+<select id="kind"><option>Photo ad</option><option>Video ad</option><option>3D ad</option><option>UGC ad</option></select>
+<input id="prod" placeholder="Product / brand (e.g. herbal tea)">
+<input id="aud" placeholder="Audience and platform (e.g. women 20-35, Instagram Reels)">
+<select id="lang"><option>Urdu</option><option>English</option><option>Roman Urdu</option></select>
+<button class="b" id="gen">Generate script + prompts</button>
+<div id="out" class="msg" hidden><pre id="outt"></pre><button class="b g" id="cp">Copy</button><button class="b g" id="tov">Send to Voice</button></div></div>
+<div class="c"><h2>Photo generate (free)</h2><input id="pp" placeholder="English prompt: realistic product photo of ..."><select id="ps"><option value="1024x1024">Square</option><option value="1080x1920">Story/Reel</option><option value="1920x1080">Wide</option></select><button class="b" id="pg">Generate photo</button><div id="pim"></div><p class="m">Photo free service (Pollinations) se aati hai. Video ke liye neeche free tools mein prompt paste karein.</p></div>
+<div class="c"><h2>Free tools (free tiers have limits)</h2>
+<p class="m">Photos</p><a class="l" target="_blank" rel="noopener" href="https://www.bing.com/images/create">Bing Image Creator</a><a class="l" target="_blank" rel="noopener" href="https://ideogram.ai">Ideogram</a><a class="l" target="_blank" rel="noopener" href="https://leonardo.ai">Leonardo</a><a class="l" target="_blank" rel="noopener" href="https://www.canva.com">Canva</a>
+<p class="m">Video / UGC</p><a class="l" target="_blank" rel="noopener" href="https://lumalabs.ai/dream-machine">Luma</a><a class="l" target="_blank" rel="noopener" href="https://klingai.com">Kling</a><a class="l" target="_blank" rel="noopener" href="https://hailuoai.video">Hailuo</a><a class="l" target="_blank" rel="noopener" href="https://pika.art">Pika</a><a class="l" target="_blank" rel="noopener" href="https://www.hedra.com">Hedra (talking avatar)</a><a class="l" target="_blank" rel="noopener" href="https://www.capcut.com">CapCut (edit)</a>
+<p class="m">3D</p><a class="l" target="_blank" rel="noopener" href="https://www.meshy.ai">Meshy</a><a class="l" target="_blank" rel="noopener" href="https://www.blender.org">Blender</a>
+<p class="m">Voice</p><a class="l" target="_blank" rel="noopener" href="https://elevenlabs.io">ElevenLabs</a></div>
+</section>
+
+<section id="t-video" hidden><div class="c"><h2>🎥 Auto Video Maker</h2>
+<input id="vtopic" placeholder="Product / topic (e.g. herbal tea ad for Instagram Reels)">
+<select id="vsty"><option value="real">Realistic ad</option><option value="ugc">UGC style</option><option value="d3">3D render</option></select>
+<select id="vlang"><option>Urdu</option><option>English</option><option>Roman Urdu</option></select>
+<button class="b" id="mv">Video banao</button><br><label class="m"><input type="checkbox" id="ap" style="width:auto"> Video banne ke baad khud post karo (Telegram + Make)</label>
+<p class="m" id="vlog">Script, photos, awaaz aur video sab khud banta hai (1-3 min). Is dauran tab khula rakhein.</p><div id="vres"></div></div>
+<div class="c"><h2>🎞 AI video clip (asli motion)</h2>
+<textarea id="cpr" placeholder="English prompt: a woman pours herbal tea in a sunny kitchen, cinematic, slow camera move"></textarea>
+<input id="cmo" value="seedance" placeholder="Model (seedance, ltx-2 ...)">
+<select id="cdu"><option>5</option><option>8</option><option>10</option></select>
+<select id="car"><option value="9:16">Vertical 9:16</option><option value="16:9">Wide 16:9</option><option value="1:1">Square</option></select>
+<button class="b" id="cg">Clip banao</button><p class="m" id="clog">Pollinations key chahiye (Settings). 1-3 min lag sakte hain.</p><div id="cres"></div></div></section>
+<section id="t-auto" hidden><div class="c"><h2>📅 Auto-Daily (ek dafa upload, roz khud post)</h2>
+<p class="m">Videos/photos ek saath chunein. App unhein upload kar ke har din ka alag time Metricool mein schedule kar deta hai. Metricool aapke connect kiye hue accounts par khud post karta hai, phone ya app band ho tab bhi.</p>
+<input id="qf" type="file" multiple accept="video/*,image/*">
+<textarea id="qc" placeholder="Caption ya topic (e.g. herbal tea brand, roz ka tip)"></textarea>
+<label class="m"><input type="checkbox" id="qa" checked style="width:auto"> Har post ka caption AI se alag banao</label>
+<select id="ql"><option>Urdu</option><option>English</option><option>Roman Urdu</option></select>
+<input id="qd" type="date"><input id="qt" type="time" value="19:00">
+<p class="m">Kin accounts par:</p><div id="qn"></div>
+<button class="b" id="qg">Upload + schedule karo</button><pre class="m" id="qlog"></pre></div></section>
+<section id="t-robot" hidden><div class="c"><h2>🤖 Daily Robot (roz khud video + post)</h2>
+<p class="m">Sirf niche batayein. GitHub ka free robot roz khud video banata, upload karta aur schedule karta hai. daily-robot.zip ka setup pehle ek dafa karein (README mein).</p>
+<input id="rn" placeholder="Niche (e.g. Urdu health tips, tea brand ads)">
+<select id="rl"><option>Urdu</option><option>English</option><option>Roman Urdu</option></select>
+<select id="rsty"><option value="real">Realistic</option><option value="ugc">UGC</option><option value="d3">3D</option></select>
+<input id="rnet" value="instagram,facebook,tiktok,youtube">
+<label class="m"><input type="checkbox" id="rai" style="width:auto"> Asli AI video clips (credits lagte hain)</label><br>
+<button class="b" id="rsave">Niche save karo</button><button class="b g" id="rrun">Abhi ek video banao</button>
+<p class="m" id="rlog"></p></div></section>
+<section id="t-voice" hidden><div class="c"><h2>Voiceover (Urdu / English)</h2>
+<textarea id="vt" placeholder="Script yahan likhein / paste karein"></textarea>
+<select id="vl"><option value="ur-PK">Urdu</option><option value="en-US">English</option></select>
+<select id="vv"></select>
+<button class="b" id="sp">▶ Speak</button><button class="b g" id="st">■ Stop</button>
+<p class="m" id="vn">Voice aapke phone/browser ki built-in hoti hai. Urdu voice na mile to phone settings mein Urdu text-to-speech install karein.</p></div></section>
+
+<section id="t-chat" hidden><div class="c"><h2>Research chatbot</h2>
+<div id="log"></div>
+<textarea id="ci" placeholder="Kuch bhi poochein ya hukam dein…"></textarea>
+<button class="b" id="cs">Send</button><button class="b g" id="cc">Clear</button>
+</div></section>
+
+<section id="t-post" hidden>
+<div class="c"><h2>Post everywhere</h2>
+<textarea id="pt" placeholder="Caption likhein"></textarea>
+<input id="pu" placeholder="Link (optional)"><input id="pm" placeholder="Photo/Video ka public URL (auto-post ke liye)"><button class="b" id="aw">⚡ Auto-post sab par (Make)</button><p class="m" id="am"></p><select id="tm"><option value="t">Telegram: sirf text</option><option value="v">Telegram: aakhri video</option><option value="p">Telegram: photo (upar wale URL se)</option></select><button class="b" id="tb">Telegram par bhejein</button>
+<button class="b g" data-s="wa">WhatsApp</button><button class="b g" data-s="fb">Facebook</button><button class="b g" data-s="x">X</button><button class="b g" data-s="li">LinkedIn</button><button class="b g" data-s="tg">Telegram</button>
+<p class="m">Upload pages (apna video/photo wahan se upload karein):</p>
+<a class="l" target="_blank" rel="noopener" href="https://www.instagram.com/">Instagram</a><a class="l" target="_blank" rel="noopener" href="https://www.tiktok.com/upload">TikTok</a><a class="l" target="_blank" rel="noopener" href="https://studio.youtube.com">YouTube</a><a class="l" target="_blank" rel="noopener" href="https://business.facebook.com">Meta Suite</a>
+<p class="m">Note: yeh page aapke accounts mein khud login/auto-post nahi kar sakta (platforms iski ijazat sirf apni app/API se dete hain). Browser mein ek baar login rahe to yeh links seedhe khulte hain.</p></div>
+<div class="c"><h2>Content planner</h2><input id="pd" type="date"><input id="pi" placeholder="Plan (e.g. Reel - tea ad, Instagram)"><button class="b" id="pa">Add</button><div id="pl"></div></div>
+</section>
+
+<section id="t-help" hidden><div class="c"><h2>Home screen par add karein</h2>
+<p><b>iPhone:</b> Safari mein is page ka link kholen → Share → Add to Home Screen.<br><b>Android:</b> Chrome mein link kholen → ⋮ menu → Add to Home screen.</p>
+<h2>Keys (sirf is browser mein save)</h2><input id="gk" type="password" placeholder="Gemini API key (aistudio.google.com, free)"><input id="pk" type="password" placeholder="Pollinations key (enter.pollinations.ai, free signup) - photo/video/awaaz"><input id="tt" type="password" placeholder="Telegram bot token (@BotFather)"><input id="tc" placeholder="Telegram chat id (@mychannel)"><input id="mt" type="password" placeholder="Metricool API token"><input id="mu" placeholder="Metricool userId"><input id="mb" placeholder="Metricool blogId"><input id="cdn" placeholder="Cloudinary cloud name"><input id="cup" placeholder="Cloudinary unsigned upload preset"><input id="gt" type="password" placeholder="GitHub token (repo + workflow access)"><input id="gr" placeholder="GitHub repo (owner/name)"><input id="wh" placeholder="Make.com webhook URL"><button class="b" id="sv">Save</button> <span class="m" id="svm"></span><br><br><button class="b g" id="np">Change password</button><button class="b g" id="lo">Lock now</button></div></section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),K='ss_';
+const st={get(k){try{return localStorage.getItem(K+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(K+k,v)}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
+async function h(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ss1:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let setMode=false;
+function initLock(){const has=st.get('ph');setMode=!has;$('#lm').textContent=has?'Password dalein':'Pehli dafa: naya password set karein (yeh sirf is device ke browser mein save hota hai).';$('#rs').hidden=!has;$('#lock').hidden=false;$('#app').hidden=true;$('#pw').value=''}
+$('#ub').onclick=async()=>{const p=$('#pw').value;if(p.length<4){$('#le').textContent='Kam az kam 4 characters';return}
+ if(setMode){st.set('ph',await h(p));unlock()}else if(await h(p)===st.get('ph'))unlock();else $('#le').textContent='Ghalat password'};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#ub').click()};
+$('#rs').onclick=()=>{if($('#rs').dataset.c){['ph','plan'].forEach(st.del);$('#rs').dataset.c='';$('#rs').textContent='Reset app data';$('#le').textContent='';initLock()}else{$('#rs').dataset.c=1;$('#rs').textContent='Pakka? Dobara dabayein';}};
+function unlock(){$('#lock').hidden=true;$('#app').hidden=false;$('#le').textContent=''}
+$('#lo').onclick=initLock;$('#np').onclick=()=>{st.del('ph');initLock()};
+initLock();
+
+const T=[['studio','Studio'],['video','Video'],['auto','Auto-Daily'],['robot','Robot'],['voice','Voice'],['chat','Chatbot'],['post','Post'],['help','Settings']];
+T.forEach(([k,n],i)=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;if(!i)b.className='on';b.onclick=()=>tab(k);$('#tabs').append(b)});
+function tab(k){T.forEach(([x])=>$('#t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.k===k?'on':'')}
+
+async function gem(contents,web){const k=st.get('gk');if(!k)throw new Error('Settings tab mein Gemini key daalein');const body={contents};if(web)body.tools=[{google_search:{}}];const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);const c=j.candidates&&j.candidates[0];const t=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');const sr=((c&&c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).filter(x=>x.web).map(x=>({title:x.web.title,url:x.web.uri}));return{text:t,sources:sr}}
+async function ask(p){try{return await gem([{role:'user',parts:[{text:p}]}])}catch(e){return{text:'Error: '+e.message}}}
+$('#gen').onclick=async()=>{
+ const o=$('#out');o.hidden=false;$('#outt').textContent='Soch raha hun…';
+ const r=await ask('Create a '+$('#kind').value+' package for product "'+$('#prod').value+'", audience/platform: '+$('#aud').value+'. Language for script and voiceover: '+$('#lang').value+'. Give: 1) hook + 20-30 second script with realistic spoken lines, 2) shot-by-shot list, 3) ready-to-paste English prompts for an AI image/video generator (photoreal, cinematic lighting, camera details; for 3D ads add 3D render style, for UGC ads add handheld phone, natural home setting, real-person look), 4) caption and hashtags. Plain text, no markdown tables.');
+ $('#outt').textContent=r.text};
+$('#cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('#outt').textContent);
+$('#tov').onclick=()=>{$('#vt').value=$('#outt').textContent;tab('voice')};
+
+let V=[];function lv(){V=speechSynthesis.getVoices();fv()}
+function fv(){const l=$('#vl').value.slice(0,2);const m=V.filter(v=>v.lang.toLowerCase().startsWith(l));$('#vv').innerHTML='';(m.length?m:V).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';$('#vv').append(o)})}
+if('speechSynthesis'in window){lv();speechSynthesis.onvoiceschanged=lv}
+$('#vl').onchange=fv;
+$('#sp').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('#vt').value);u.lang=$('#vl').value;const v=V.find(x=>x.name===$('#vv').value);if(v)u.voice=v;speechSynthesis.speak(u)};
+$('#st').onclick=()=>speechSynthesis.cancel();
+
+let hist=[];
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('#log').append(d);return d}
+$('#cs').onclick=async()=>{const q=$('#ci').value.trim();if(!q)return;$('#ci').value='';add('u',q);const d=add('a','…');hist.push({role:'user',parts:[{text:q}]});
+ const sys={role:'user',parts:[{text:'Instructions: You are my research assistant. Follow my instructions exactly. Use web search, rely on real sources, never invent facts, say when unsure. Reply in the language I write in (Urdu, Roman Urdu or English).'}]};
+ try{const r=await gem([sys,{role:'model',parts:[{text:'Samajh gaya.'}]},...hist],true);let t=r.text;if(r.sources.length)t+='\n\nSources:\n'+r.sources.map(x=>x.title+' - '+x.url).join('\n');d.textContent=t;hist.push({role:'model',parts:[{text:r.text}]})}catch(e){d.textContent='Error: '+e.message;hist.pop()}};
+$('#cc').onclick=()=>{hist=[];$('#log').innerHTML=''};
+
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const t=encodeURIComponent($('#pt').value),u=encodeURIComponent($('#pu').value),m={wa:'https://wa.me/?text='+t+'%20'+u,fb:'https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,li:'https://www.linkedin.com/sharing/share-offsite/?url='+u,tg:'https://t.me/share/url?url='+u+'&text='+t};window.open(m[b.dataset.s],'_blank','noopener')});
+
+let P=[];try{P=JSON.parse(st.get('plan')||'[]')}catch(e){}
+function rp(){$('#pl').innerHTML='';P.forEach((p,i)=>{const d=document.createElement('div');d.className='msg';d.textContent=p.d+' - '+p.t+' ';const x=document.createElement('button');x.className='b g';x.textContent='✕';x.onclick=()=>{P.splice(i,1);st.set('plan',JSON.stringify(P));rp()};d.append(x);$('#pl').append(d)})}
+$('#pa').onclick=()=>{if(!$('#pi').value)return;P.push({d:$('#pd').value||'—',t:$('#pi').value});P.sort((a,b)=>a.d<b.d?-1:1);st.set('plan',JSON.stringify(P));$('#pi').value='';rp()};rp();
+$('#pg').onclick=()=>{const [w,h]=$('#ps').value.split('x');const i=new Image();i.style.cssText='max-width:100%;border-radius:10px;margin-top:8px';i.alt='generated';i.src=IU($('#pp').value,w,h,Date.now());$('#pim').innerHTML='Ban rahi hai…';i.onload=()=>{$('#pim').innerHTML='';$('#pim').append(i)};i.onerror=()=>{$('#pim').textContent='Photo nahi bani, dobara try karein'}};
+$('#gk').value=st.get('gk')||'';$('#wh').value=st.get('wh')||'';$('#pk').value=st.get('pk')||'';$('#tt').value=st.get('tt')||'';['mt','mu','mb','cdn','cup','gt','gr'].forEach(k=>$('#'+k).value=st.get(k)||'');$('#tc').value=st.get('tc')||'';
+$('#sv').onclick=()=>{st.set('gk',$('#gk').value.trim());st.set('wh',$('#wh').value.trim());st.set('pk',$('#pk').value.trim());st.set('tt',$('#tt').value.trim());['mt','mu','mb','cdn','cup','gt','gr'].forEach(k=>st.set(k,$('#'+k).value.trim()));st.set('tc',$('#tc').value.trim());$('#svm').textContent='Save ho gaya'};
+$('#aw').onclick=async()=>{const u=st.get('wh');if(!u){alert('Settings mein Make webhook URL daalein');return}
+ try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({caption:$('#pt').value,link:$('#pu').value,media:$('#pm').value,time:new Date().toISOString()})});$('#am').textContent='Bhej diya. Make scenario ka history check karein.'}catch(e){$('#am').textContent='Error: '+e.message}};
+
+function cap(x,t,l){x.font='bold 34px system-ui,"Noto Nastaliq Urdu",sans-serif';x.textAlign='center';x.direction=l==='Urdu'?'rtl':'ltr';let L=[],c='';(t||'').split(' ').forEach(a=>{const n=c?c+' '+a:a;if(x.measureText(n).width>470&&c){L.push(c);c=a}else c=n});L.push(c);const h=L.length*46+24,y=870-h;x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.62)';x.fillRect(20,y,500,h);x.fillStyle='#fff';L.forEach((q,i)=>x.fillText(q,270,y+44+i*46))}
+$('#mv').onclick=async()=>{const log=m=>$('#vlog').textContent=m;$('#mv').disabled=true;$('#vres').innerHTML='';
+ try{const lang=$('#vlang').value,topic=$('#vtopic').value;if(!topic)throw new Error('Topic likhein');
+  log('Script ban rahi hai…');
+  const r=await gem([{role:'user',parts:[{text:'Make a 4-scene vertical social video ad for: '+topic+'. Return ONLY JSON, no markdown: {"caption":"post caption with hashtags","scenes":[{"prompt":"English visual prompt for an AI image","line":"one spoken voiceover sentence in '+lang+' (Urdu script if Urdu)","text":"short on-screen text, same language"}]}'}]}]);
+  const j=JSON.parse(r.text.replace(/```json|```/g,'').trim()),S=j.scenes.slice(0,5);
+  const ST={real:', ultra realistic photograph, natural light, sharp focus',ugc:', amateur UGC style, shot on iPhone, handheld, real person, casual home setting',d3:', 3D render, octane, glossy, studio lighting, high detail'}[$('#vsty').value];
+  const AC=new AudioContext(),imgs=[],aud=[],urls=[];
+  for(let i=0;i<S.length;i++){log('Scene '+(i+1)+'/'+S.length+': photo…');
+   const u=IU(S[i].prompt+ST,540,960,Date.now()+i);urls.push(u);
+   imgs.push(await createImageBitmap(await (await fetch(u)).blob()));
+   log('Scene '+(i+1)+'/'+S.length+': awaaz…');
+   try{aud.push(await AC.decodeAudioData(await (await fetch(PU('audio',S[i].line,'voice=nova'))).arrayBuffer()))}catch(e){aud.push(null)}}
+  log('Video render ho rahi hai… tab band na karein');
+  const cv=document.createElement('canvas');cv.width=540;cv.height=960;const x=cv.getContext('2d'),dest=AC.createMediaStreamDestination();
+  const ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mt=['video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(ms,{mimeType:mt}),ch=[];
+  rec.ondataavailable=e=>ch.push(e.data);const done=new Promise(z=>rec.onstop=z);rec.start();await AC.resume();
+  for(let i=0;i<S.length;i++){const d=Math.max(3.5,(aud[i]?aud[i].duration:0)+.5)*1000;
+   if(aud[i]){const sn=AC.createBufferSource();sn.buffer=aud[i];sn.connect(dest);sn.start()}
+   const t0=performance.now();await new Promise(z=>{(function f(n){const p=Math.min(1,(n-t0)/d),k=1+.15*p;x.globalAlpha=Math.min(1,p*5);x.drawImage(imgs[i],270-270*k,480-480*k,540*k,960*k);cap(x,S[i].text,lang);p<1?requestAnimationFrame(f):z()})(t0)})}
+  rec.stop();await done;LV=new Blob(ch,{type:'video/webm'});const url=URL.createObjectURL(LV);
+  $('#vres').innerHTML='<video controls playsinline style="width:100%;max-width:300px;border-radius:10px" src="'+url+'"></video><br><a class="l" download="ad.webm" href="'+url+'">⬇ Download video</a><textarea id="vc"></textarea><button class="b" id="vg">Caption + photo Post tab mein bhejein</button>';
+  $('#vc').value=j.caption||'';$('#vg').onclick=()=>{$('#pt').value=$('#vc').value;$('#pm').value=urls[0];tab('post')};
+  log(aud.some(a=>!a)?'Video tayyar (kuch scenes ki awaaz nahi bani).':'Video tayyar!');if($('#ap').checked){log('Post ho rahi hai…');log(await post(j.caption||topic,urls[0]))}
+ }catch(e){log('Error: '+e.message)}$('#mv').disabled=false};
+
+function PU(k,p,q){const pk=st.get('pk');return 'https://gen.pollinations.ai/'+k+'/'+encodeURIComponent(p)+'?'+q+(pk?'&key='+encodeURIComponent(pk):'')}
+function IU(p,w,h,seed){return PU('image',p,'width='+w+'&height='+h+'&nologo=true&seed='+seed)}
+$('#cg').onclick=async()=>{const lg=m=>$('#clog').textContent=m;if(!st.get('pk')){lg('Pehle Settings mein Pollinations key daalein');return}
+ $('#cg').disabled=true;$('#cres').innerHTML='';lg('Clip ban rahi hai… tab khula rakhein');
+ try{const r=await fetch(PU('video',$('#cpr').value,'model='+encodeURIComponent($('#cmo').value)+'&duration='+$('#cdu').value+'&aspectRatio='+encodeURIComponent($('#car').value)));
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));
+  const b=await r.blob();LV=b;if(!/video/.test(b.type))throw new Error('Video nahi mili: '+(await b.text()).slice(0,200));
+  const u=URL.createObjectURL(b);$('#cres').innerHTML='<video controls playsinline loop style="width:100%;max-width:300px;border-radius:10px" src="'+u+'"></video><br><a class="l" download="clip.mp4" href="'+u+'">⬇ Download clip</a>';lg('Clip tayyar!')
+ }catch(e){lg('Error: '+e.message)}$('#cg').disabled=false};
+
+let LV=null;
+async function tg(f,c){const t=st.get('tt'),i=st.get('tc');if(!t||!i)throw new Error('Settings mein Telegram token aur chat id daalein');
+ const fd=new FormData();fd.append('chat_id',i);let m='sendMessage';
+ if(f){const v=f.type.startsWith('video'),n=v?(f.type.includes('mp4')?'ad.mp4':'ad.webm'):'p.jpg';m=v?'sendVideo':'sendPhoto';fd.append(v?'video':'photo',f,n);fd.append('caption',c.slice(0,1000))}else fd.append('text',c);
+ let j=await (await fetch('https://api.telegram.org/bot'+t+'/'+m,{method:'POST',body:fd})).json();
+ if(!j.ok&&m==='sendVideo'){const g=new FormData();g.append('chat_id',i);g.append('document',f,f.type.includes('mp4')?'ad.mp4':'ad.webm');g.append('caption',c.slice(0,1000));j=await (await fetch('https://api.telegram.org/bot'+t+'/sendDocument',{method:'POST',body:g})).json()}
+ if(!j.ok)throw new Error(j.description||'Telegram error');return 'Telegram OK'}
+async function post(c,u){const o=[];try{if(st.get('tt'))o.push(await tg(LV,c))}catch(e){o.push('Telegram: '+e.message)}
+ try{if(st.get('wh')){await fetch(st.get('wh'),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({caption:c,media:u,time:new Date().toISOString()})});o.push('Make OK')}}catch(e){o.push('Make: '+e.message)}
+ return o.join(' | ')||'Settings mein Telegram ya Make set karein'}
+$('#tb').onclick=async()=>{const k=$('#tm').value;try{let f=null;if(k==='v'){if(!LV)throw new Error('Pehle Video tab mein video banayein');f=LV}else if(k==='p')f=await (await fetch($('#pm').value)).blob();$('#am').textContent='Bhej raha hun…';$('#am').textContent=await tg(f,$('#pt').value)}catch(e){$('#am').textContent='Telegram error: '+e.message}};
+
+['instagram','facebook','tiktok','youtube','linkedin','twitter'].forEach(n=>{const l=document.createElement('label');l.style.marginRight='10px';l.innerHTML='<input type="checkbox" value="'+n+'" checked style="width:auto"> '+n;$('#qn').append(l)});
+(function(){const d=new Date();d.setDate(d.getDate()+1);$('#qd').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+async function upl(f){const c=st.get('cdn'),p=st.get('cup');if(!c||!p)throw new Error('Settings mein Cloudinary cloud name aur unsigned preset daalein');
+ const v=f.type.startsWith('video'),fd=new FormData();fd.append('file',f);fd.append('upload_preset',p);
+ const j=await (await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(c)+'/'+(v?'video':'image')+'/upload',{method:'POST',body:fd})).json();
+ if(!j.secure_url)throw new Error((j.error&&j.error.message)||'Upload fail');
+ return v?j.secure_url.replace('/upload/','/upload/f_mp4,vc_h264/').replace(/\.\w+$/,'.mp4'):j.secure_url}
+async function sched(url,text,dt,nets){const u=st.get('mu'),b=st.get('mb'),t=st.get('mt');
+ if(!u||!b||!t)throw new Error('Settings mein Metricool token, userId, blogId daalein');
+ try{const r=await fetch('https://app.metricool.com/api/v2/scheduler/posts?blogId='+encodeURIComponent(b)+'&userId='+encodeURIComponent(u),{method:'POST',headers:{'X-Mc-Auth':t,'Content-Type':'application/json'},body:JSON.stringify({publicationDate:{dateTime:dt,timezone:'Asia/Karachi'},text,providers:nets.map(n=>({network:n})),autoPublish:true,draft:false,media:[url],saveExternalMediaFiles:true})});
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return 'Metricool OK'}
+ catch(e){if(e instanceof TypeError&&st.get('wh')){await fetch(st.get('wh'),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({caption:text,media:url,publishAt:dt,networks:nets})});return 'Metricool browser se block, Make webhook ko bheja'}throw e}}
+$('#qg').onclick=async()=>{const F=[...$('#qf').files],lg=m=>{$('#qlog').textContent+=m+'\n'};$('#qlog').textContent='';
+ const nets=[...document.querySelectorAll('#qn input:checked')].map(x=>x.value);if(!F.length||!nets.length){lg('File aur kam az kam ek account chunein');return}
+ $('#qg').disabled=true;
+ for(let i=0;i<F.length;i++){const d=new Date($('#qd').value+'T00:00:00');d.setDate(d.getDate()+i);
+  const dt=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+$('#qt').value+':00';
+  try{lg((i+1)+'/'+F.length+' upload…');const url=await upl(F[i]);let cap=$('#qc').value;
+   if($('#qa').checked){const r=await ask('Write one short social media caption with hashtags in '+$('#ql').value+' for a post about: '+$('#qc').value+'. Post number '+(i+1)+' in a daily series, make it different from other days. Return only the caption.');if(!/^Error/.test(r.text))cap=r.text}
+   lg('   '+dt.replace('T',' ')+' → '+await sched(url,cap,dt,nets))}
+  catch(e){lg('   Error: '+e.message)}}
+ lg('Khatam.');$('#qg').disabled=false};
+
+async function gh(p,o){const t=st.get('gt'),r=st.get('gr');if(!t||!r)throw new Error('Settings mein GitHub token aur repo daalein');
+ const x=await fetch('https://api.github.com/repos/'+r+p,{...o,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+ if(!x.ok)throw new Error(x.status+' '+(await x.text()).slice(0,150));return x}
+async function setVar(n,v){try{await gh('/actions/variables/'+n,{method:'PATCH',body:JSON.stringify({name:n,value:v})})}catch(e){if(!/^404/.test(e.message))throw e;await gh('/actions/variables',{method:'POST',body:JSON.stringify({name:n,value:v})})}}
+$('#rsave').onclick=async()=>{const l=m=>$('#rlog').textContent=m;try{l('Save ho raha hai…');
+ await setVar('NICHE',$('#rn').value);await setVar('LANG_OUT',$('#rl').value);await setVar('STYLE',$('#rsty').value);await setVar('NETWORKS',$('#rnet').value);await setVar('AI_VIDEO',$('#rai').checked?'1':'0');
+ l('Save ho gaya. Robot ab is niche par roz video banayega.')}catch(e){l('Error: '+e.message)}};
+$('#rrun').onclick=async()=>{const l=m=>$('#rlog').textContent=m;try{await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});l('Robot chal gaya. 3-10 min baad post schedule ho jayegi (GitHub Actions tab mein progress dekhein).')}catch(e){l('Error: '+e.message)}};
+</script>
+</body>
+</html>
